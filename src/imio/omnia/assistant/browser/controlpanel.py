@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from imio.omnia.assistant import _
 from imio.omnia.core.browser.controlpanel import OmniaCoreControlPanelFormWrapper
 from imio.omnia.core.interfaces import IOmniaOpenAIService
@@ -17,7 +16,6 @@ from zope.schema.vocabulary import SimpleTerm
 from zope.schema.vocabulary import SimpleVocabulary
 
 import logging
-
 
 logger = logging.getLogger(__name__)
 

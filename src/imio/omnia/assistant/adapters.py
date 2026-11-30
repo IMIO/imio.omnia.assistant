@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from imio.omnia.assistant.browser.controlpanel import MCP_SERVERS
 from imio.omnia.assistant.interfaces import IOmniaAssistantAdapter
 from plone import api
@@ -8,10 +7,7 @@ from zope.interface import implementer
 from zope.interface import Interface
 from zope.publisher.interfaces.browser import IBrowserRequest
 
-
-_SETTINGS_PREFIX = (
-    "imio.omnia.assistant.browser.controlpanel.IOmniaAssistantSettings"
-)
+_SETTINGS_PREFIX = "imio.omnia.assistant.browser.controlpanel.IOmniaAssistantSettings"
 
 
 @adapter(Interface, IBrowserRequest)
@@ -54,11 +50,19 @@ class OmniaAssistantAdapter:
         Empty without an MCP URL. A selected server no longer offered by the
         package is dropped.
         """
-        base_url = (self._get_registry_record(f"{_SETTINGS_PREFIX}.mcp_url") or "").strip().rstrip("/")
+        base_url = (
+            (self._get_registry_record(f"{_SETTINGS_PREFIX}.mcp_url") or "")
+            .strip()
+            .rstrip("/")
+        )
         if not base_url:
             return {}
-        selected = self._get_registry_record(f"{_SETTINGS_PREFIX}.mcp_servers", []) or []
-        return {name: f"{base_url}/{name}/mcp" for name in selected if name in MCP_SERVERS}
+        selected = (
+            self._get_registry_record(f"{_SETTINGS_PREFIX}.mcp_servers", []) or []
+        )
+        return {
+            name: f"{base_url}/{name}/mcp" for name in selected if name in MCP_SERVERS
+        }
 
     def _get_registry_config(self):
         config = {

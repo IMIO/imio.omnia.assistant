@@ -115,7 +115,7 @@ target-version = ["py312"]
 
 [tool.codespell]
 ignore-words-list = "discreet,assertin,thet,"
-skip = "*.po,package-lock.json,omnia-assistant-ui.js"
+skip = "*.po,*/package-lock.json,*/omnia-assistant-ui.js"
 ##
 # Add extra configuration options in .meta.toml:
 #  [pyproject]

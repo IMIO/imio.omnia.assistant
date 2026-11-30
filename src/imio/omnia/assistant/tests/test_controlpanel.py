@@ -1,12 +1,10 @@
-# -*- coding: utf-8 -*-
 """Tests for assistant control-panel helpers."""
-import unittest
+
+from imio.omnia.assistant.browser.controlpanel import OmniaModelsVocabularyFactory
 from unittest.mock import MagicMock
 from unittest.mock import patch
 
-from imio.omnia.assistant.browser.controlpanel import (
-    OmniaModelsVocabularyFactory,
-)
+import unittest
 
 
 class TestOmniaModelsVocabularyFactory(unittest.TestCase):
@@ -16,15 +14,19 @@ class TestOmniaModelsVocabularyFactory(unittest.TestCase):
             "data": [{"id": "gpt-4.1-mini"}, {"id": "gpt-4.1"}]
         }
 
-        with patch(
-            "imio.omnia.assistant.browser.controlpanel.api.portal.get",
-            return_value=object(),
-        ), patch(
-            "imio.omnia.assistant.browser.controlpanel.getRequest",
-            return_value=object(),
-        ), patch(
-            "imio.omnia.assistant.browser.controlpanel.getMultiAdapter",
-            return_value=service,
+        with (
+            patch(
+                "imio.omnia.assistant.browser.controlpanel.api.portal.get",
+                return_value=object(),
+            ),
+            patch(
+                "imio.omnia.assistant.browser.controlpanel.getRequest",
+                return_value=object(),
+            ),
+            patch(
+                "imio.omnia.assistant.browser.controlpanel.getMultiAdapter",
+                return_value=service,
+            ),
         ):
             vocabulary = OmniaModelsVocabularyFactory()(None)
 
@@ -34,21 +36,27 @@ class TestOmniaModelsVocabularyFactory(unittest.TestCase):
         )
 
     def test_falls_back_to_current_registry_value_when_service_fails(self):
-        with patch(
-            "imio.omnia.assistant.browser.controlpanel.api.portal.get",
-            return_value=object(),
-        ), patch(
-            "imio.omnia.assistant.browser.controlpanel.getRequest",
-            return_value=object(),
-        ), patch(
-            "imio.omnia.assistant.browser.controlpanel.getMultiAdapter",
-            side_effect=RuntimeError("boom"),
-        ), patch(
-            "imio.omnia.assistant.browser.controlpanel.api.portal.get_registry_record",
-            return_value="saved-model",
-        ), patch(
-            "imio.omnia.assistant.browser.controlpanel.logger.error"
-        ) as mock_error:
+        with (
+            patch(
+                "imio.omnia.assistant.browser.controlpanel.api.portal.get",
+                return_value=object(),
+            ),
+            patch(
+                "imio.omnia.assistant.browser.controlpanel.getRequest",
+                return_value=object(),
+            ),
+            patch(
+                "imio.omnia.assistant.browser.controlpanel.getMultiAdapter",
+                side_effect=RuntimeError("boom"),
+            ),
+            patch(
+                "imio.omnia.assistant.browser.controlpanel.api.portal.get_registry_record",
+                return_value="saved-model",
+            ),
+            patch(
+                "imio.omnia.assistant.browser.controlpanel.logger.error"
+            ) as mock_error,
+        ):
             vocabulary = OmniaModelsVocabularyFactory()(None)
 
         self.assertEqual([term.value for term in vocabulary], ["saved-model"])
@@ -58,18 +66,23 @@ class TestOmniaModelsVocabularyFactory(unittest.TestCase):
         service = MagicMock()
         service.list_models.return_value = {"data": []}
 
-        with patch(
-            "imio.omnia.assistant.browser.controlpanel.api.portal.get",
-            return_value=object(),
-        ), patch(
-            "imio.omnia.assistant.browser.controlpanel.getRequest",
-            return_value=object(),
-        ), patch(
-            "imio.omnia.assistant.browser.controlpanel.getMultiAdapter",
-            return_value=service,
-        ), patch(
-            "imio.omnia.assistant.browser.controlpanel.api.portal.get_registry_record",
-            return_value=None,
+        with (
+            patch(
+                "imio.omnia.assistant.browser.controlpanel.api.portal.get",
+                return_value=object(),
+            ),
+            patch(
+                "imio.omnia.assistant.browser.controlpanel.getRequest",
+                return_value=object(),
+            ),
+            patch(
+                "imio.omnia.assistant.browser.controlpanel.getMultiAdapter",
+                return_value=service,
+            ),
+            patch(
+                "imio.omnia.assistant.browser.controlpanel.api.portal.get_registry_record",
+                return_value=None,
+            ),
         ):
             vocabulary = OmniaModelsVocabularyFactory()(None)
 

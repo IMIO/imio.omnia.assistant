@@ -1,27 +1,21 @@
-# -*- coding: utf-8 -*-
-
-import logging
-from urllib.parse import urlparse
-
-import httpx2
-from plone import api
-from plone.protect.authenticator import check as check_csrf
-from plone.protect.interfaces import IDisableCSRFProtection
-from zExceptions import Forbidden
-from zope.component import getMultiAdapter
-from zope.interface import alsoProvides
-
 from imio.omnia.assistant.interfaces import IOmniaAssistantAdapter
 from imio.omnia.core import oauth
 from imio.omnia.core.browser.proxy import OmniaOpenAIProxyView
 from imio.omnia.core.interfaces import IOmniaOpenAIService
+from plone import api
+from plone.protect.authenticator import check as check_csrf
+from plone.protect.interfaces import IDisableCSRFProtection
+from urllib.parse import urlparse
+from zExceptions import Forbidden
+from zope.component import getMultiAdapter
+from zope.interface import alsoProvides
 
+import httpx2
+import logging
 
 logger = logging.getLogger(__name__)
 
-_SETTINGS_PREFIX = (
-    "imio.omnia.assistant.browser.controlpanel.IOmniaAssistantSettings"
-)
+_SETTINGS_PREFIX = "imio.omnia.assistant.browser.controlpanel.IOmniaAssistantSettings"
 # Tool calls such as image generation can take a while.
 _MCP_TIMEOUT = 120.0
 _MCP_SESSION_HEADER = "Mcp-Session-Id"
@@ -61,9 +55,7 @@ class OmniaAssistantOpenAIProxyView(OmniaOpenAIProxyView):
 
     def _get_max_messages_per_session(self):
         return (
-            self._get_registry_record(
-                f"{_SETTINGS_PREFIX}.max_messages_per_session", 0
-            )
+            self._get_registry_record(f"{_SETTINGS_PREFIX}.max_messages_per_session", 0)
             or 0
         )
 
@@ -83,8 +75,7 @@ class OmniaAssistantOpenAIProxyView(OmniaOpenAIProxyView):
 
         return self._json_error(
             400,
-            "Maximum messages per conversation exceeded. "
-            "Start a new conversation.",
+            "Maximum messages per conversation exceeded. " "Start a new conversation.",
         )
 
     def _inject_base_prompt(self, body):
@@ -193,15 +184,15 @@ class OmniaAssistantOpenAIProxyView(OmniaOpenAIProxyView):
             "Content-Type", upstream.headers.get("content-type", "application/json")
         )
         if upstream.headers.get(_MCP_SESSION_HEADER):
-            response.setHeader(_MCP_SESSION_HEADER, upstream.headers[_MCP_SESSION_HEADER])
+            response.setHeader(
+                _MCP_SESSION_HEADER, upstream.headers[_MCP_SESSION_HEADER]
+            )
         return upstream.text
 
     def _send_mcp_request(self, url, headers, body):
         """POST to the MCP server; the Omnia credentials only go to iMio hosts."""
         if _is_imio_host(url):
-            service = getMultiAdapter(
-                (self.context, self.request), IOmniaOpenAIService
-            )
+            service = getMultiAdapter((self.context, self.request), IOmniaOpenAIService)
             headers = {**service._headers(), **headers}
             if service._use_oauth():
                 return oauth.get_oauth_client().request(

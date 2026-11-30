@@ -17,7 +17,7 @@ requirements.txt
 # plone.classicui: classic distribution for the dev instance (scripts/create_site.py)
 dependencies_ignores = "['plone.classicui']"
 # omnia-assistant-ui.js: minified bundle copied from the @imiobe/omnia-assistant-ui npm package
-codespell_skip = "package-lock.json,omnia-assistant-ui.js"
+codespell_skip = "*/package-lock.json,*/omnia-assistant-ui.js"
 check_manifest_ignores = """
     ".gitattributes",
     "CLAUDE.md",
