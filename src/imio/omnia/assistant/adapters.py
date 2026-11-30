@@ -42,7 +42,7 @@ class OmniaAssistantAdapter:
         return self._get_registry_record(f"{_SETTINGS_PREFIX}.base_prompt", "")
 
     def is_tracing_enabled(self):
-        return bool(self._get_registry_record(f"{_SETTINGS_PREFIX}.tracing", False))
+        return bool(self._get_registry_record(f"{_SETTINGS_PREFIX}.tracing", True))
 
     def get_mcp_server_urls(self):
         """Map the selected MCP server names to their endpoint URLs.

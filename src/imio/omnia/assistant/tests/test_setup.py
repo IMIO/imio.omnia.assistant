@@ -90,7 +90,7 @@ class TestSetup(unittest.TestCase):
 
         upgrade_1005_to_1006(None)
 
-        self.assertFalse(registry[f"{prefix}.tracing"])
+        self.assertTrue(registry[f"{prefix}.tracing"])
 
     def test_upgrade_1004_to_1005_registers_visible_to(self):
         from imio.omnia.assistant.upgrades import upgrade_1004_to_1005

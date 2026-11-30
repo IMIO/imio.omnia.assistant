@@ -126,7 +126,7 @@ Stored under `imio.omnia.assistant.browser.controlpanel.IOmniaAssistantSettings`
 - `initial_height` — Initial panel height in pixels
 - `disclaimer` — Optional disclaimer shown at the bottom of the panel
 - `visible_to` — `everyone` (default) or `authenticated`: anonymous visitors neither get the widget nor can call the proxy
-- `tracing` — Trace each reply in Langfuse through the Omnia gateway (default off)
+- `tracing` — Trace each reply in Langfuse through the Omnia gateway (default on)
 - `mcp_url` — Base URL of the MCP servers; each server answers at `{mcp_url}/{name}/mcp`. Filled from `OMNIA_MCP_URL` by imio.omnia.core's `apply_env_to_registry`: on Zope startup, and by this package's `post_install` (core's own install runs before these records exist)
 - `mcp_servers` — Selected MCP servers (checkboxes, vocabulary `imio.omnia.assistant.mcp_servers` built from the `MCP_SERVERS` constant in `browser/controlpanel.py`: Omnia has no endpoint listing them yet)
 

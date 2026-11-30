@@ -40,7 +40,7 @@
       />
   <genericsetup:upgradeStep
       title="Register the Langfuse tracing setting"
-      description="Adds the tracing record (off by default)."
+      description="Adds the tracing record (on by default)."
       profile="imio.omnia.assistant:default"
       source="1005"
       destination="1006"

@@ -76,7 +76,7 @@ Field                          Purpose
 ``base_prompt``                System prompt prepended server-side to every
                                conversation
 ``tracing``                    Trace each reply in Langfuse through the Omnia
-                               gateway (default: ``False``)
+                               gateway (default: ``True``)
 ``include_page_content``       Include the current page as context
                                (default: ``True``)
 ``page_content_selector``      CSS selector(s) to extract page content

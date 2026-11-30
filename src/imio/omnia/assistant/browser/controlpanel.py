@@ -136,7 +136,7 @@ class IOmniaAssistantSettings(Interface):
             "site. The gateway must have tracing configured."
         ),
         required=False,
-        default=False,
+        default=True,
     )
     include_page_content = schema.Bool(
         title=_("Include page content"),
