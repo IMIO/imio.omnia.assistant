@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Installer for the imio.omnia.assistant package."""
 
-from setuptools import find_packages
+from setuptools import find_namespace_packages
 from setuptools import setup
 
 
@@ -33,8 +33,7 @@ setup(
     author_email='antoine.duchene@imio.be',
     url='https://gitlab.imio.be/imio/imio.omnia.assistant',
     license='GPL version 2',
-    packages=find_packages('src', exclude=['ez_setup']),
-    namespace_packages=['imio', 'imio.omnia'],
+    packages=find_namespace_packages('src', exclude=['ez_setup']),
     package_dir={'': 'src'},
     include_package_data=True,
     zip_safe=False,
