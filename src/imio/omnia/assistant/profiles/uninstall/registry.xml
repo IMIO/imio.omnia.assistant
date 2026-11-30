@@ -1,15 +1,15 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="utf-8"?>
 <registry>
 
-  <records
-      interface="imio.omnia.assistant.browser.controlpanel.IOmniaAssistantSettings"
-      remove="True">
+  <records interface="imio.omnia.assistant.browser.controlpanel.IOmniaAssistantSettings"
+           remove="True"
+  >
   </records>
 
-  <records
-      interface="Products.CMFPlone.interfaces.IBundleRegistry"
-      prefix="plone.bundles/omnia-assistant"
-      remove="True">
+  <records interface="plone.base.interfaces.IBundleRegistry"
+           prefix="plone.bundles/omnia-assistant"
+           remove="True"
+  >
   </records>
 
 </registry>

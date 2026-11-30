@@ -1,7 +1,6 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <layers>
-  <layer
-      name="imio.omnia.assistant"
-      interface="imio.omnia.assistant.interfaces.IImioOmniaAssistantLayer"
-      />
+  <layer interface="imio.omnia.assistant.interfaces.IImioOmniaAssistantLayer"
+         name="imio.omnia.assistant"
+  />
 </layers>

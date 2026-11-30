@@ -1,27 +1,25 @@
-# -*- coding: utf-8 -*-
 """Tests for OmniaAssistantOpenAIProxyView and SSEStreamIterator."""
-import json
-import unittest
-from unittest.mock import MagicMock, patch
 
-import httpx2
+from imio.omnia.assistant.browser.proxy import OmniaAssistantOpenAIProxyView
+from imio.omnia.assistant.testing import IMIO_OMNIA_ASSISTANT_INTEGRATION_TESTING
+from imio.omnia.core.browser.proxy import SSEStreamIterator
 from plone import api
 from plone.app.testing import setRoles
 from plone.app.testing import TEST_USER_ID
 from plone.protect.authenticator import createToken
-from ZPublisher.Iterators import IUnboundStreamIterator
 from plone.registry.interfaces import IRegistry
+from unittest.mock import MagicMock
+from unittest.mock import patch
 from zope.component import getMultiAdapter
 from zope.component import getUtility
+from ZPublisher.Iterators import IUnboundStreamIterator
 
-from imio.omnia.core.browser.proxy import SSEStreamIterator
-from imio.omnia.assistant.browser.proxy import OmniaAssistantOpenAIProxyView
-from imio.omnia.assistant.testing import IMIO_OMNIA_ASSISTANT_INTEGRATION_TESTING
+import httpx2
+import json
+import unittest
 
 _UPSTREAM_URL = "https://api.example.com"
-_SETTINGS_PREFIX = (
-    "imio.omnia.assistant.browser.controlpanel.IOmniaAssistantSettings"
-)
+_SETTINGS_PREFIX = "imio.omnia.assistant.browser.controlpanel.IOmniaAssistantSettings"
 
 
 class DummyOmniaAssistantAdapter:
@@ -92,9 +90,7 @@ class TestOmniaAssistantOpenAIProxyView(unittest.TestCase):
 
     def test_view_reachable_with_browser_layer(self):
         """The assistant proxy is registered under the new endpoint name."""
-        view = getMultiAdapter(
-            (self.portal, self.request), name="omnia-assistant-api"
-        )
+        view = getMultiAdapter((self.portal, self.request), name="omnia-assistant-api")
         self.assertIsInstance(view, OmniaAssistantOpenAIProxyView)
 
     # --- Origin check (gate 1) ---
@@ -110,6 +106,7 @@ class TestOmniaAssistantOpenAIProxyView(unittest.TestCase):
     def test_matching_origin_passes_through(self):
         """A same-origin request passes the origin check and reaches the next gate."""
         from urllib.parse import urlparse
+
         portal_url = self.portal.absolute_url()
         scheme = urlparse(portal_url).scheme
         netloc = urlparse(portal_url).netloc
@@ -162,9 +159,7 @@ class TestOmniaAssistantOpenAIProxyView(unittest.TestCase):
 
     def test_missing_openai_url_returns_503(self):
         """When openai_api_url is empty the view returns 503."""
-        with patch(
-            "imio.omnia.core.browser.proxy.get_openai_api_url", return_value=""
-        ):
+        with patch("imio.omnia.core.browser.proxy.get_openai_api_url", return_value=""):
             view = self._make_view()
             result = json.loads(view())
         self.assertEqual(self.request.response.getStatus(), 503)
@@ -209,14 +204,16 @@ class TestOmniaAssistantOpenAIProxyView(unittest.TestCase):
             }
         ).encode()
 
-        with patch(
-            "imio.omnia.core.browser.proxy.get_openai_api_url",
-            return_value=_UPSTREAM_URL,
-        ), patch(
-            "imio.omnia.core.browser.proxy.getMultiAdapter"
-        ) as mock_adapter, patch(
-            "imio.omnia.core.browser.proxy.httpx2.request",
-            return_value=MagicMock(status_code=200, text="{}"),
+        with (
+            patch(
+                "imio.omnia.core.browser.proxy.get_openai_api_url",
+                return_value=_UPSTREAM_URL,
+            ),
+            patch("imio.omnia.core.browser.proxy.getMultiAdapter") as mock_adapter,
+            patch(
+                "imio.omnia.core.browser.proxy.httpx2.request",
+                return_value=MagicMock(status_code=200, text="{}"),
+            ),
         ):
             self._mock_service(mock_adapter)
             self._make_view(body=payload)()
@@ -240,14 +237,16 @@ class TestOmniaAssistantOpenAIProxyView(unittest.TestCase):
             }
         ).encode()
 
-        with patch(
-            "imio.omnia.core.browser.proxy.get_openai_api_url",
-            return_value=_UPSTREAM_URL,
-        ), patch(
-            "imio.omnia.core.browser.proxy.getMultiAdapter"
-        ) as mock_adapter, patch(
-            "imio.omnia.core.browser.proxy.httpx2.request",
-            return_value=MagicMock(status_code=200, text="{}"),
+        with (
+            patch(
+                "imio.omnia.core.browser.proxy.get_openai_api_url",
+                return_value=_UPSTREAM_URL,
+            ),
+            patch("imio.omnia.core.browser.proxy.getMultiAdapter") as mock_adapter,
+            patch(
+                "imio.omnia.core.browser.proxy.httpx2.request",
+                return_value=MagicMock(status_code=200, text="{}"),
+            ),
         ):
             self._mock_service(mock_adapter)
             self._make_view(body=payload)()
@@ -272,10 +271,13 @@ class TestOmniaAssistantOpenAIProxyView(unittest.TestCase):
             }
         ).encode()
 
-        with patch(
-            "imio.omnia.core.browser.proxy.get_openai_api_url",
-            return_value=_UPSTREAM_URL,
-        ), patch("imio.omnia.core.browser.proxy.httpx2.request") as mock_request:
+        with (
+            patch(
+                "imio.omnia.core.browser.proxy.get_openai_api_url",
+                return_value=_UPSTREAM_URL,
+            ),
+            patch("imio.omnia.core.browser.proxy.httpx2.request") as mock_request,
+        ):
             result = json.loads(self._make_view(body=payload)())
 
         self.assertEqual(self.request.response.getStatus(), 400)
@@ -305,15 +307,17 @@ class TestOmniaAssistantOpenAIProxyView(unittest.TestCase):
             }
         ).encode()
 
-        with patch(
-            "imio.omnia.core.browser.proxy.get_openai_api_url",
-            return_value=_UPSTREAM_URL,
-        ), patch(
-            "imio.omnia.core.browser.proxy.getMultiAdapter"
-        ) as mock_adapter, patch(
-            "imio.omnia.core.browser.proxy.httpx2.request",
-            return_value=MagicMock(status_code=200, text="{}"),
-        ) as mock_request:
+        with (
+            patch(
+                "imio.omnia.core.browser.proxy.get_openai_api_url",
+                return_value=_UPSTREAM_URL,
+            ),
+            patch("imio.omnia.core.browser.proxy.getMultiAdapter") as mock_adapter,
+            patch(
+                "imio.omnia.core.browser.proxy.httpx2.request",
+                return_value=MagicMock(status_code=200, text="{}"),
+            ) as mock_request,
+        ):
             self._mock_service(mock_adapter)
             self._make_view(body=payload)()
 
@@ -342,15 +346,17 @@ class TestOmniaAssistantOpenAIProxyView(unittest.TestCase):
             }
         ).encode()
 
-        with patch(
-            "imio.omnia.core.browser.proxy.get_openai_api_url",
-            return_value=_UPSTREAM_URL,
-        ), patch(
-            "imio.omnia.core.browser.proxy.getMultiAdapter"
-        ) as mock_adapter, patch(
-            "imio.omnia.core.browser.proxy.httpx2.request",
-            return_value=MagicMock(status_code=200, text="{}"),
-        ) as mock_request:
+        with (
+            patch(
+                "imio.omnia.core.browser.proxy.get_openai_api_url",
+                return_value=_UPSTREAM_URL,
+            ),
+            patch("imio.omnia.core.browser.proxy.getMultiAdapter") as mock_adapter,
+            patch(
+                "imio.omnia.core.browser.proxy.httpx2.request",
+                return_value=MagicMock(status_code=200, text="{}"),
+            ) as mock_request,
+        ):
             self._mock_service(mock_adapter)
             self._make_view(body=payload)()
 
@@ -375,20 +381,25 @@ class TestOmniaAssistantOpenAIProxyView(unittest.TestCase):
             }
         ).encode()
 
-        with patch(
-            "imio.omnia.assistant.browser.proxy.getMultiAdapter",
-            return_value=DummyOmniaAssistantAdapter(
-                available=True, system_prompt="Adapter prompt."
+        with (
+            patch(
+                "imio.omnia.assistant.browser.proxy.getMultiAdapter",
+                return_value=DummyOmniaAssistantAdapter(
+                    available=True, system_prompt="Adapter prompt."
+                ),
             ),
-        ), patch(
-            "imio.omnia.core.browser.proxy.get_openai_api_url",
-            return_value=_UPSTREAM_URL,
-        ), patch(
-            "imio.omnia.core.browser.proxy.getMultiAdapter"
-        ) as mock_service_adapter, patch(
-            "imio.omnia.core.browser.proxy.httpx2.request",
-            return_value=MagicMock(status_code=200, text="{}"),
-        ) as mock_request:
+            patch(
+                "imio.omnia.core.browser.proxy.get_openai_api_url",
+                return_value=_UPSTREAM_URL,
+            ),
+            patch(
+                "imio.omnia.core.browser.proxy.getMultiAdapter"
+            ) as mock_service_adapter,
+            patch(
+                "imio.omnia.core.browser.proxy.httpx2.request",
+                return_value=MagicMock(status_code=200, text="{}"),
+            ) as mock_request,
+        ):
             self._mock_service(mock_service_adapter)
             self._make_view(body=payload)()
 
@@ -420,7 +431,9 @@ class TestOmniaAssistantOpenAIProxyView(unittest.TestCase):
     # --- Langfuse traces ---
 
     @patch("imio.omnia.core.browser.proxy.getMultiAdapter")
-    @patch("imio.omnia.core.browser.proxy.get_openai_api_url", return_value=_UPSTREAM_URL)
+    @patch(
+        "imio.omnia.core.browser.proxy.get_openai_api_url", return_value=_UPSTREAM_URL
+    )
     def test_traces_return_404_when_tracing_is_off(self, _url, mock_adapter):
         self._mock_service(mock_adapter)
         payload = json.dumps({"resourceSpans": []}).encode()
@@ -432,16 +445,24 @@ class TestOmniaAssistantOpenAIProxyView(unittest.TestCase):
         mock_req.assert_not_called()
 
     @patch("imio.omnia.core.browser.proxy.getMultiAdapter")
-    @patch("imio.omnia.core.browser.proxy.get_openai_api_url", return_value=_UPSTREAM_URL)
-    def test_traces_are_relayed_as_they_are_when_tracing_is_on(self, _url, mock_adapter):
+    @patch(
+        "imio.omnia.core.browser.proxy.get_openai_api_url", return_value=_UPSTREAM_URL
+    )
+    def test_traces_are_relayed_as_they_are_when_tracing_is_on(
+        self, _url, mock_adapter
+    ):
         self._mock_service(mock_adapter)
         api.portal.set_registry_record(f"{_SETTINGS_PREFIX}.tracing", True)
         api.portal.set_registry_record(f"{_SETTINGS_PREFIX}.base_prompt", "Be nice.")
-        api.portal.set_registry_record(f"{_SETTINGS_PREFIX}.max_messages_per_session", 1)
+        api.portal.set_registry_record(
+            f"{_SETTINGS_PREFIX}.max_messages_per_session", 1
+        )
         spans = {"resourceSpans": [{"scopeSpans": []}]}
         mock_resp = MagicMock(status_code=200, text="{}")
 
-        with patch("imio.omnia.core.browser.proxy.httpx2.request", return_value=mock_resp) as mock_req:
+        with patch(
+            "imio.omnia.core.browser.proxy.httpx2.request", return_value=mock_resp
+        ) as mock_req:
             self._make_view(body=json.dumps(spans).encode(), path_segments=["traces"])()
 
         self.assertEqual(self.request.response.getStatus(), 200)
@@ -452,51 +473,68 @@ class TestOmniaAssistantOpenAIProxyView(unittest.TestCase):
     # --- Non-streaming requests ---
 
     @patch("imio.omnia.core.browser.proxy.getMultiAdapter")
-    @patch("imio.omnia.core.browser.proxy.get_openai_api_url", return_value=_UPSTREAM_URL)
+    @patch(
+        "imio.omnia.core.browser.proxy.get_openai_api_url", return_value=_UPSTREAM_URL
+    )
     def test_non_streaming_forwards_upstream_response(self, _url, mock_adapter):
         """A successful non-streaming call returns the upstream response text."""
         self._mock_service(mock_adapter)
-        upstream_text = '{"id": "cmpl-1", "choices": [{"message": {"content": "hello"}}]}'
+        upstream_text = (
+            '{"id": "cmpl-1", "choices": [{"message": {"content": "hello"}}]}'
+        )
         mock_resp = MagicMock(status_code=200, text=upstream_text)
 
         payload = json.dumps({"stream": False, "messages": []}).encode()
-        with patch("imio.omnia.core.browser.proxy.httpx2.request", return_value=mock_resp):
+        with patch(
+            "imio.omnia.core.browser.proxy.httpx2.request", return_value=mock_resp
+        ):
             result = self._make_view(body=payload)()
 
         self.assertEqual(self.request.response.getStatus(), 200)
         self.assertEqual(result, upstream_text)
 
     @patch("imio.omnia.core.browser.proxy.getMultiAdapter")
-    @patch("imio.omnia.core.browser.proxy.get_openai_api_url", return_value=_UPSTREAM_URL)
+    @patch(
+        "imio.omnia.core.browser.proxy.get_openai_api_url", return_value=_UPSTREAM_URL
+    )
     def test_non_streaming_path_segments_in_upstream_url(self, _url, mock_adapter):
         """Path segments are assembled and appended to the upstream base URL."""
         self._mock_service(mock_adapter)
         mock_resp = MagicMock(status_code=200, text="{}")
 
         payload = json.dumps({"stream": False}).encode()
-        with patch("imio.omnia.core.browser.proxy.httpx2.request", return_value=mock_resp) as mock_req:
-            self._make_view(
-                body=payload, path_segments=["v1", "chat", "completions"]
-            )()
+        with patch(
+            "imio.omnia.core.browser.proxy.httpx2.request", return_value=mock_resp
+        ) as mock_req:
+            self._make_view(body=payload, path_segments=["v1", "chat", "completions"])()
 
         call_url = mock_req.call_args[0][1]
         self.assertEqual(call_url, f"{_UPSTREAM_URL}/v1/chat/completions")
 
     @patch("imio.omnia.core.browser.proxy.getMultiAdapter")
-    @patch("imio.omnia.core.browser.proxy.get_openai_api_url", return_value=_UPSTREAM_URL)
+    @patch(
+        "imio.omnia.core.browser.proxy.get_openai_api_url", return_value=_UPSTREAM_URL
+    )
     def test_non_streaming_body_forwarded_verbatim(self, _url, mock_adapter):
         """The parsed JSON body is forwarded after assistant-specific processing."""
         self._mock_service(mock_adapter)
         mock_resp = MagicMock(status_code=200, text="{}")
-        payload_dict = {"stream": False, "messages": [{"role": "user", "content": "hi"}]}
+        payload_dict = {
+            "stream": False,
+            "messages": [{"role": "user", "content": "hi"}],
+        }
 
-        with patch("imio.omnia.core.browser.proxy.httpx2.request", return_value=mock_resp) as mock_req:
+        with patch(
+            "imio.omnia.core.browser.proxy.httpx2.request", return_value=mock_resp
+        ) as mock_req:
             self._make_view(body=json.dumps(payload_dict).encode())()
 
         self.assertEqual(mock_req.call_args[1].get("json"), payload_dict)
 
     @patch("imio.omnia.core.browser.proxy.getMultiAdapter")
-    @patch("imio.omnia.core.browser.proxy.get_openai_api_url", return_value=_UPSTREAM_URL)
+    @patch(
+        "imio.omnia.core.browser.proxy.get_openai_api_url", return_value=_UPSTREAM_URL
+    )
     def test_non_streaming_upstream_http_error_forwarded(self, _url, mock_adapter):
         """An HTTPStatusError from upstream is forwarded with the upstream status code."""
         self._mock_service(mock_adapter)
@@ -515,7 +553,9 @@ class TestOmniaAssistantOpenAIProxyView(unittest.TestCase):
         self.assertIn("error", result)
 
     @patch("imio.omnia.core.browser.proxy.getMultiAdapter")
-    @patch("imio.omnia.core.browser.proxy.get_openai_api_url", return_value=_UPSTREAM_URL)
+    @patch(
+        "imio.omnia.core.browser.proxy.get_openai_api_url", return_value=_UPSTREAM_URL
+    )
     def test_non_streaming_connection_error_returns_502(self, _url, mock_adapter):
         """A connection error during a non-streaming request returns 502."""
         self._mock_service(mock_adapter)
@@ -533,7 +573,9 @@ class TestOmniaAssistantOpenAIProxyView(unittest.TestCase):
     # --- Streaming requests ---
 
     @patch("imio.omnia.core.browser.proxy.getMultiAdapter")
-    @patch("imio.omnia.core.browser.proxy.get_openai_api_url", return_value=_UPSTREAM_URL)
+    @patch(
+        "imio.omnia.core.browser.proxy.get_openai_api_url", return_value=_UPSTREAM_URL
+    )
     def test_streaming_returns_sse_iterator(self, _url, mock_adapter):
         """A streaming request returns an SSEStreamIterator (IUnboundStreamIterator)."""
         self._mock_service(mock_adapter)
@@ -543,14 +585,18 @@ class TestOmniaAssistantOpenAIProxyView(unittest.TestCase):
         mock_client.send.return_value = mock_upstream
 
         payload = json.dumps({"stream": True, "messages": []}).encode()
-        with patch("imio.omnia.core.browser.proxy.httpx2.Client", return_value=mock_client):
+        with patch(
+            "imio.omnia.core.browser.proxy.httpx2.Client", return_value=mock_client
+        ):
             result = self._make_view(body=payload)()
 
         self.assertIsInstance(result, SSEStreamIterator)
         self.assertTrue(IUnboundStreamIterator.providedBy(result))
 
     @patch("imio.omnia.core.browser.proxy.getMultiAdapter")
-    @patch("imio.omnia.core.browser.proxy.get_openai_api_url", return_value=_UPSTREAM_URL)
+    @patch(
+        "imio.omnia.core.browser.proxy.get_openai_api_url", return_value=_UPSTREAM_URL
+    )
     def test_streaming_sets_sse_response_headers(self, _url, mock_adapter):
         """A streaming request sets Content-Type: text/event-stream and Cache-Control."""
         self._mock_service(mock_adapter)
@@ -560,7 +606,9 @@ class TestOmniaAssistantOpenAIProxyView(unittest.TestCase):
         mock_client.send.return_value = mock_upstream
 
         payload = json.dumps({"stream": True}).encode()
-        with patch("imio.omnia.core.browser.proxy.httpx2.Client", return_value=mock_client):
+        with patch(
+            "imio.omnia.core.browser.proxy.httpx2.Client", return_value=mock_client
+        ):
             self._make_view(body=payload)()
 
         self.assertTrue(
@@ -568,12 +616,12 @@ class TestOmniaAssistantOpenAIProxyView(unittest.TestCase):
                 "text/event-stream"
             )
         )
-        self.assertEqual(
-            self.request.response.getHeader("Cache-Control"), "no-cache"
-        )
+        self.assertEqual(self.request.response.getHeader("Cache-Control"), "no-cache")
 
     @patch("imio.omnia.core.browser.proxy.getMultiAdapter")
-    @patch("imio.omnia.core.browser.proxy.get_openai_api_url", return_value=_UPSTREAM_URL)
+    @patch(
+        "imio.omnia.core.browser.proxy.get_openai_api_url", return_value=_UPSTREAM_URL
+    )
     def test_streaming_upstream_http_error_returns_json(self, _url, mock_adapter):
         """An HTTP error from the streaming upstream returns JSON with the upstream status."""
         self._mock_service(mock_adapter)
@@ -585,14 +633,18 @@ class TestOmniaAssistantOpenAIProxyView(unittest.TestCase):
         )
 
         payload = json.dumps({"stream": True}).encode()
-        with patch("imio.omnia.core.browser.proxy.httpx2.Client", return_value=mock_client):
+        with patch(
+            "imio.omnia.core.browser.proxy.httpx2.Client", return_value=mock_client
+        ):
             result = json.loads(self._make_view(body=payload)())
 
         self.assertEqual(self.request.response.getStatus(), 503)
         self.assertIn("error", result)
 
     @patch("imio.omnia.core.browser.proxy.getMultiAdapter")
-    @patch("imio.omnia.core.browser.proxy.get_openai_api_url", return_value=_UPSTREAM_URL)
+    @patch(
+        "imio.omnia.core.browser.proxy.get_openai_api_url", return_value=_UPSTREAM_URL
+    )
     def test_streaming_connection_error_returns_502(self, _url, mock_adapter):
         """A connection error during streaming setup returns 502."""
         self._mock_service(mock_adapter)
@@ -600,7 +652,9 @@ class TestOmniaAssistantOpenAIProxyView(unittest.TestCase):
         mock_client.send.side_effect = ConnectionError("unreachable")
 
         payload = json.dumps({"stream": True}).encode()
-        with patch("imio.omnia.core.browser.proxy.httpx2.Client", return_value=mock_client):
+        with patch(
+            "imio.omnia.core.browser.proxy.httpx2.Client", return_value=mock_client
+        ):
             result = json.loads(self._make_view(body=payload)())
 
         self.assertEqual(self.request.response.getStatus(), 502)
@@ -645,9 +699,7 @@ class TestSSEStreamIterator(unittest.TestCase):
 
         self.assertEqual(len(collected), 2)
         self.assertEqual(collected[0], b"data: ok\n\n")
-        error_payload = json.loads(
-            collected[1].decode().removeprefix("data: ").strip()
-        )
+        error_payload = json.loads(collected[1].decode().removeprefix("data: ").strip())
         self.assertIn("error", error_payload)
 
     def test_only_one_error_frame_sent_on_repeated_calls(self):
@@ -695,9 +747,7 @@ class TestOmniaAssistantMCPProxy(unittest.TestCase):
         api.portal.set_registry_record(
             f"{_SETTINGS_PREFIX}.mcp_url", "https://mcp.example.com/"
         )
-        api.portal.set_registry_record(
-            f"{_SETTINGS_PREFIX}.mcp_servers", ["omnia"]
-        )
+        api.portal.set_registry_record(f"{_SETTINGS_PREFIX}.mcp_servers", ["omnia"])
         self.request.environ.pop("HTTP_ORIGIN", None)
         self.request.environ.pop("HTTP_MCP_SESSION_ID", None)
 
@@ -720,8 +770,12 @@ class TestOmniaAssistantMCPProxy(unittest.TestCase):
         view.publishTraverse(self.request, "mcp")
         return view()
 
-    def _upstream(self, status_code=200, text='{"jsonrpc": "2.0", "id": 1, "result": {}}',
-                  headers=None):
+    def _upstream(
+        self,
+        status_code=200,
+        text='{"jsonrpc": "2.0", "id": 1, "result": {}}',
+        headers=None,
+    ):
         return MagicMock(
             status_code=status_code,
             text=text,
@@ -793,7 +847,9 @@ class TestOmniaAssistantMCPProxy(unittest.TestCase):
 
     @patch("imio.omnia.assistant.browser.proxy.oauth.get_oauth_client")
     @patch("imio.omnia.assistant.browser.proxy.httpx2.request")
-    def test_non_imio_host_gets_no_omnia_credentials(self, mock_request, mock_get_client):
+    def test_non_imio_host_gets_no_omnia_credentials(
+        self, mock_request, mock_get_client
+    ):
         mock_request.return_value = self._upstream()
         self._call("omnia")
 
@@ -864,7 +920,9 @@ class TestOmniaAssistantMCPProxy(unittest.TestCase):
 
         self.assertEqual(result, sse)
         self.assertTrue(
-            self.request.response.getHeader("Content-Type").startswith("text/event-stream")
+            self.request.response.getHeader("Content-Type").startswith(
+                "text/event-stream"
+            )
         )
         self.assertEqual(self.request.response.getHeader("Mcp-Session-Id"), "abc")
         _args, kwargs = mock_request.call_args
@@ -872,7 +930,9 @@ class TestOmniaAssistantMCPProxy(unittest.TestCase):
 
     @patch("imio.omnia.assistant.browser.proxy.httpx2.request")
     def test_upstream_error_status_is_forwarded(self, mock_request):
-        mock_request.return_value = self._upstream(status_code=401, text='{"error": "x"}')
+        mock_request.return_value = self._upstream(
+            status_code=401, text='{"error": "x"}'
+        )
 
         self._call("omnia")
 
@@ -890,9 +950,7 @@ class TestOmniaAssistantMCPProxy(unittest.TestCase):
 
     def test_chat_requests_still_go_through_the_base_proxy(self):
         """Only {name}/mcp is relayed; other paths keep the OpenAI proxy."""
-        with patch(
-            "imio.omnia.core.browser.proxy.get_openai_api_url", return_value=""
-        ):
+        with patch("imio.omnia.core.browser.proxy.get_openai_api_url", return_value=""):
             self.request.BODY = b"{}"
             self.request.environ["HTTP_X_CSRF_TOKEN"] = createToken()
             view = OmniaAssistantOpenAIProxyView(self.portal, self.request)

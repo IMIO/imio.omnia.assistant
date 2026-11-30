@@ -1,49 +1,50 @@
 <configure
-  xmlns="http://namespaces.zope.org/zope"
-  xmlns:genericsetup="http://namespaces.zope.org/genericsetup"
-  i18n_domain="imio.omnia.assistant">
+    xmlns="http://namespaces.zope.org/zope"
+    xmlns:genericsetup="http://namespaces.zope.org/genericsetup"
+    i18n_domain="imio.omnia.assistant"
+    >
 
   <genericsetup:upgradeStep
-    title="Drop the obsolete assistant CSS bundle resource"
-    description="Clears the stale csscompilation registry value: the UI bundle now injects its own styles at runtime, and the CSS file it used to point to was removed."
-    source="1001"
-    destination="1002"
-    handler=".upgrades.upgrade_1001_to_1002"
-    profile="imio.omnia.assistant:default"
-  />
+      title="Drop the obsolete assistant CSS bundle resource"
+      description="Clears the stale csscompilation registry value: the UI bundle now injects its own styles at runtime, and the CSS file it used to point to was removed."
+      profile="imio.omnia.assistant:default"
+      source="1001"
+      destination="1002"
+      handler=".upgrades.upgrade_1001_to_1002"
+      />
 
   <genericsetup:upgradeStep
-    title="Replace the assistant display mode by the layout setting"
-    description="omnia-assistant-ui 2.x ignores mode (floating/fixed); registers layout (floating/sidebar) and removes the mode record."
-    source="1002"
-    destination="1003"
-    handler=".upgrades.upgrade_1002_to_1003"
-    profile="imio.omnia.assistant:default"
-  />
+      title="Replace the assistant display mode by the layout setting"
+      description="omnia-assistant-ui 2.x ignores mode (floating/fixed); registers layout (floating/sidebar) and removes the mode record."
+      profile="imio.omnia.assistant:default"
+      source="1002"
+      destination="1003"
+      handler=".upgrades.upgrade_1002_to_1003"
+      />
 
   <genericsetup:upgradeStep
-    title="Register the MCP server settings"
-    description="Adds the mcp_url (MCP servers base URL) and mcp_servers (selected servers) records."
-    source="1003"
-    destination="1004"
-    handler=".upgrades.upgrade_1003_to_1004"
-    profile="imio.omnia.assistant:default"
-  />
+      title="Register the MCP server settings"
+      description="Adds the mcp_url (MCP servers base URL) and mcp_servers (selected servers) records."
+      profile="imio.omnia.assistant:default"
+      source="1003"
+      destination="1004"
+      handler=".upgrades.upgrade_1003_to_1004"
+      />
   <genericsetup:upgradeStep
-    title="Register the assistant visibility setting"
-    description="Adds the visible_to record (everyone by default, or authenticated users only)."
-    source="1004"
-    destination="1005"
-    handler=".upgrades.upgrade_1004_to_1005"
-    profile="imio.omnia.assistant:default"
-  />
+      title="Register the assistant visibility setting"
+      description="Adds the visible_to record (everyone by default, or authenticated users only)."
+      profile="imio.omnia.assistant:default"
+      source="1004"
+      destination="1005"
+      handler=".upgrades.upgrade_1004_to_1005"
+      />
   <genericsetup:upgradeStep
-    title="Register the Langfuse tracing setting"
-    description="Adds the tracing record (off by default)."
-    source="1005"
-    destination="1006"
-    handler=".upgrades.upgrade_1005_to_1006"
-    profile="imio.omnia.assistant:default"
-  />
+      title="Register the Langfuse tracing setting"
+      description="Adds the tracing record (on by default)."
+      profile="imio.omnia.assistant:default"
+      source="1005"
+      destination="1006"
+      handler=".upgrades.upgrade_1005_to_1006"
+      />
 
 </configure>

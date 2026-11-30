@@ -1,15 +1,14 @@
-# -*- coding: utf-8 -*-
 """Tests for assistant config viewlet generation."""
-import json
-import unittest
-from unittest.mock import patch
-
-from plone import api
-from plone.app.testing import setRoles
-from plone.app.testing import logout
-from plone.app.testing import TEST_USER_ID
 
 from imio.omnia.assistant.testing import IMIO_OMNIA_ASSISTANT_INTEGRATION_TESTING
+from plone import api
+from plone.app.testing import logout
+from plone.app.testing import setRoles
+from plone.app.testing import TEST_USER_ID
+from unittest.mock import patch
+
+import json
+import unittest
 
 
 class DummyOmniaAssistantAdapter:
@@ -33,9 +32,7 @@ class DummyOmniaAssistantAdapter:
 class TestOmniaAssistantConfigViewlet(unittest.TestCase):
     layer = IMIO_OMNIA_ASSISTANT_INTEGRATION_TESTING
 
-    PREFIX = (
-        "imio.omnia.assistant.browser.controlpanel.IOmniaAssistantSettings"
-    )
+    PREFIX = "imio.omnia.assistant.browser.controlpanel.IOmniaAssistantSettings"
 
     def setUp(self):
         self.portal = self.layer["portal"]
@@ -45,13 +42,9 @@ class TestOmniaAssistantConfigViewlet(unittest.TestCase):
         api.portal.set_registry_record(f"{self.PREFIX}.enabled", True)
 
     def _make_viewlet(self):
-        from imio.omnia.assistant.browser.viewlets import (
-            OmniaAssistantConfigViewlet,
-        )
+        from imio.omnia.assistant.browser.viewlets import OmniaAssistantConfigViewlet
 
-        return OmniaAssistantConfigViewlet(
-            self.portal, self.request, None, None
-        )
+        return OmniaAssistantConfigViewlet(self.portal, self.request, None, None)
 
     def _get_config(self):
         payload = self._make_viewlet().config_json()
@@ -156,9 +149,7 @@ class TestOmniaAssistantConfigViewlet(unittest.TestCase):
         self.assertEqual(config["request_headers"], {"X-CSRF-TOKEN": "csrf-token"})
         self.assertEqual(config["model"], "gpt-4.1-mini")
         self.assertNotIn("base_prompt", config)
-        self.assertEqual(
-            config["disclaimer"], "Generated content may contain errors."
-        )
+        self.assertEqual(config["disclaimer"], "Generated content may contain errors.")
         self.assertTrue(config["include_page_content"])
         self.assertEqual(config["page_content_selector"], "#content")
         self.assertFalse(config["page_content_clean"])
@@ -167,12 +158,12 @@ class TestOmniaAssistantConfigViewlet(unittest.TestCase):
         self.assertEqual(config["layout"], "floating")
         self.assertEqual(config["initial_width"], 380)
         self.assertEqual(config["initial_height"], 520)
-        self.assertFalse(config["tracing"])
+        self.assertTrue(config["tracing"])
 
-    def test_tracing_reaches_the_widget(self):
-        api.portal.set_registry_record(f"{self.PREFIX}.tracing", True)
+    def test_tracing_off_reaches_the_widget(self):
+        api.portal.set_registry_record(f"{self.PREFIX}.tracing", False)
 
-        self.assertTrue(self._get_config()["tracing"])
+        self.assertFalse(self._get_config()["tracing"])
 
     def test_mcp_servers_are_the_selected_package_servers(self):
         with patch(
@@ -215,7 +206,9 @@ class TestOmniaAssistantConfigViewlet(unittest.TestCase):
                 }
             ),
         ):
-            urls = OmniaAssistantAdapter(self.portal, self.request).get_mcp_server_urls()
+            urls = OmniaAssistantAdapter(
+                self.portal, self.request
+            ).get_mcp_server_urls()
 
         self.assertEqual(urls, {"omnia": "https://mcp.app.imio.be/omnia/mcp"})
 
@@ -262,9 +255,7 @@ class TestOmniaAssistantConfigViewlet(unittest.TestCase):
         self.assertEqual(json.loads(payload)["model"], "gpt-4.1-mini")
 
     @patch("imio.omnia.assistant.browser.viewlets.getMultiAdapter")
-    def test_config_json_exposes_adapter_frontend_keys(
-        self, mock_get_multi_adapter
-    ):
+    def test_config_json_exposes_adapter_frontend_keys(self, mock_get_multi_adapter):
         mock_get_multi_adapter.return_value = DummyOmniaAssistantAdapter(
             config={
                 "api_service_url": (
@@ -280,7 +271,5 @@ class TestOmniaAssistantConfigViewlet(unittest.TestCase):
 
         self.assertEqual(config["model"], "gpt-4.1-mini")
         self.assertEqual(config["welcome_message"], "Bonjour depuis l'addon.")
-        self.assertEqual(
-            config["suggestions"], [{"prompt": "Resumer cette page"}]
-        )
+        self.assertEqual(config["suggestions"], [{"prompt": "Resumer cette page"}])
         self.assertEqual(config["system_messages"], ["Contexte additionnel."])

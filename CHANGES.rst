@@ -2,8 +2,37 @@ Changelog
 =========
 
 
-1.2 (unreleased)
-----------------
+2.0.0 (unreleased)
+------------------
+
+- Fill the MCP servers URL (``mcp_url``) from the ``OMNIA_MCP_URL``
+  environment variable when the profile is installed. Requires an
+  imio.omnia.core with ``apply_env_to_registry``, which also fills it on every
+  Zope startup.
+  [thomlamb]
+
+- Breaking: migrate to PEP 420 native namespaces (setuptools 81 / Plone 6.2).
+  Support Plone 6.1 on Python 3.12 and 3.13, and Plone 6.2 on Python 3.12 to
+  3.14. Requires an imio.omnia.core with native namespaces too (its
+  ``plone62`` branch, not released yet): release them together.
+  [thomlamb]
+
+- Move the package metadata from ``setup.py`` to ``pyproject.toml``, configure
+  the package with plone.meta (tox, GitHub Actions, pre-commit) and replace the
+  buildout development environment by a uv one on Plone 6.2.3. The
+  ``z3c.autoinclude`` entry point becomes a ``plone.autoinclude`` one. Remove
+  the buildout files and the Selenium robot test, which can't run on
+  plone.app.robotframework 3.
+  [thomlamb]
+
+- Import ``INonInstallable``, ``IPloneSiteRoot``, ``IBundleRegistry`` and
+  ``get_installer`` from ``plone.base``, and declare the dependencies the code
+  imports (``httpx2``, used by the proxy, among them).
+  [thomlamb]
+
+- Fix ``update_locale``, which looked for the locales one folder too high:
+  replace it by the script of pas.plugins.kimug (``make i18n``).
+  [thomlamb]
 
 - Turn the assistant off by default (``enabled``): installing the add-on no
   longer shows the widget to every visitor, each site turns it on in the
@@ -27,7 +56,7 @@ Changelog
   the proxy does not relay that path.
   [thomlamb]
 
-- Add a "Trace replies in Langfuse" setting (``tracing``, off by default):
+- Add a "Trace replies in Langfuse" setting (``tracing``, on by default):
   the widget posts a trace of each reply to ``@@omnia-assistant-api/traces``,
   which the proxy relays as it is to the Omnia gateway's ``/v1/traces``.
   Upgrade step 1006.
