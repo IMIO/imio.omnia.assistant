@@ -26,7 +26,7 @@ src/imio/omnia/assistant/
 │   │   └── rolemap.xml         # Role-permission mappings
 │   └── uninstall/              # GenericSetup uninstall profile
 ├── locales/                    # i18n (en, fr)
-├── tests/                      # Setup, proxy, viewlet, robot tests
+├── tests/                      # Setup, control panel, proxy, viewlet tests
 ├── interfaces.py               # IImioOmniaAssistantLayer
 ├── setuphandlers.py            # HiddenProfiles, post_install, uninstall hooks
 ├── testing.py                  # IMIO_OMNIA_ASSISTANT_*_TESTING fixtures
@@ -87,44 +87,27 @@ Plone integration. It is injected server-side by the assistant proxy.
 
 ## Development
 
-This package is developed inside the parent `imio.omnia` buildout. From the buildout root (`../../..`):
+`make help` lists the targets: `make install` builds a uv environment on Plone
+6.2.3, `make start` serves it on port 8080 (admin:admin), `make test`,
+`make lint` and `make format` run tox.
 
-```bash
-bin/buildout                    # Install all develop eggs
-bin/instance fg                 # Start Plone on port 8080 (admin:admin)
-```
-
-### Running tests
-
-From this package directory:
-
-```bash
-tox -e py312-Plone61            # Run tests against Plone 6.1
-tox -l                          # List all test environments
-```
-
-Or via the parent buildout:
-
-```bash
-../../bin/test -s imio.omnia.assistant
-```
-
-### Code quality
-
-```bash
-tox -e black-check              # Check formatting
-tox -e black-enforce            # Apply formatting
-tox -e py312-lint               # isort + flake8
-tox -e isort-apply              # Fix import order
-```
-
-## Code style
-
-- Formatter: **Black** (line length 120)
-- Import sorting: **isort** with `profile = plone`
-- Linter: **flake8** (ignores: W503, C812, E501, T001, C813, C101)
-- i18n domain: `imio.omnia.assistant` — use `from imio.omnia.assistant import _` for message strings
-- Editor config: 4-space indent for Python/cfg, 2-space for XML/HTML/JS
+- Native namespaces (PEP 420): `src/imio/` and `src/imio/omnia/` hold only
+  folders, no `__init__.py`. Metadata lives in `pyproject.toml`; `setup.py` is
+  only `setup()`.
+- `imio.omnia.core` and `imio.helpers` are not released with native namespaces
+  yet: `mx.ini` checks out their `plone62` branches in `sources/`, and tox
+  installs them from GitHub (`test_deps_additional` in `.meta.toml`). Drop both
+  once they are released.
+- Tests: `zope-testrunner` over `tests/test_*.py`. The test extra requires
+  `imio.omnia.core[test]`, whose testing module the layer extends.
+- plone.meta 2.12.0 generates `tox.ini`, `.flake8`, `.pre-commit-config.yaml`,
+  `.github/` and the part of `pyproject.toml` outside the manual markers.
+  Change them through `.meta.toml`, then run
+  `uvx --from plone.meta config-package --branch current .`.
+- The pre-commit hook (installed by `make install`) formats and lints each
+  commit: run `make format` first. `tox -e dependencies` checks that
+  `pyproject.toml` declares every package the code imports.
+- i18n domain: `imio.omnia.assistant` — use `from imio.omnia.assistant import _` for message strings.
 
 ## Registry settings
 
@@ -152,7 +135,7 @@ The install profile registers the assistant JS bundle in Plone's bundle registry
 ## Architecture notes
 
 - Depends on `imio.omnia.core` for the shared control panel wrapper and the base OpenAI proxy implementation that the assistant subclasses at `@@omnia-assistant-api`.
-- Auto-included in Plone via `z3c.autoinclude.plugin` entry point (target: `plone`).
+- Auto-included in Plone via the `plone.autoinclude.plugin` entry point (target: `plone`).
 - Browser layer `IImioOmniaAssistantLayer` gates all views and overrides — only active when the add-on is installed.
 - Control panel view is registered at `@@omnia-assistant-settings` and requires `cmf.ManagePortal`.
 - `IOmniaAssistantAdapter` is the assistant extension point for context/request-specific availability, server-side system prompt composition, and frontend config overrides. The default `OmniaAssistantAdapter` reads `enabled` and `base_prompt` from the registry.
