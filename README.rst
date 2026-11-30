@@ -95,7 +95,9 @@ Field                          Purpose
 ``disclaimer``                 Disclaimer text shown at the bottom of the panel
 ``mcp_url``                    Base URL of the MCP servers, e.g.
                                ``https://mcp.app.imio.be``: each server answers
-                               at ``{mcp_url}/{name}/mcp``
+                               at ``{mcp_url}/{name}/mcp``. Filled from
+                               ``OMNIA_MCP_URL`` on install and on every Zope
+                               startup (imio.omnia.core)
 ``mcp_servers``                MCP servers whose tools the assistant may use,
                                picked from the servers the package offers
                                (``MCP_SERVERS``: ``omnia``)

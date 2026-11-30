@@ -6,8 +6,10 @@ from plone.app.testing import setRoles
 from plone.app.testing import TEST_USER_ID
 from plone.base.utils import get_installer
 from plone.registry.interfaces import IRegistry
+from unittest.mock import patch
 from zope.component import getUtility
 
+import os
 import unittest
 
 
@@ -37,6 +39,18 @@ class TestSetup(unittest.TestCase):
             api.portal.get_registry_record(
                 "imio.omnia.assistant.browser.controlpanel.IOmniaAssistantSettings.enabled"
             )
+        )
+
+    @patch.dict(os.environ, {"OMNIA_MCP_URL": "https://mcp.example.com"})
+    def test_install_fills_mcp_url_from_the_environment(self):
+        api.portal.get_tool("portal_setup").runAllImportStepsFromProfile(
+            "profile-imio.omnia.assistant:default"
+        )
+        self.assertEqual(
+            api.portal.get_registry_record(
+                "imio.omnia.assistant.browser.controlpanel.IOmniaAssistantSettings.mcp_url"
+            ),
+            "https://mcp.example.com",
         )
 
     def test_upgrade_1002_to_1003_replaces_mode_by_layout(self):
