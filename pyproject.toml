@@ -35,6 +35,7 @@ authors = [
 keywords = ["Python", "Plone", "CMS", "AI", "Omnia", "Assistant", "Chat"]
 dynamic = ["readme"]
 dependencies = [
+    "httpx2",
     "imio.omnia.core>=1.3",
     "plone.api",
     "plone.app.layout",
@@ -42,7 +43,6 @@ dependencies = [
     "plone.base",
     "plone.protect",
     "plone.registry",
-    "plone.resource",
     "plone.z3cform",
     "Products.CMFCore",
     "Products.GenericSetup",
@@ -65,12 +65,10 @@ target = "plone"
 
 [project.optional-dependencies]
 test = [
-    "httpx2",
     "imio.omnia.core[test]",
     "plone.app.testing",
     "plone.browserlayer",
     "plone.classicui",
-    "plone.testing",
 ]
 
 [project.urls]

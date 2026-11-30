@@ -33,7 +33,7 @@ constraints_files = {"6.2" = "https://dist.plone.org/release/6.2.3/constraints.t
 # Not released with native namespaces yet (imio.helpers' release also calls
 # pkg_resources, which Plone 6.2 no longer ships): test against their plone62
 # branches, also checked out by mx.ini, until they are released.
-test_deps_additional = """
-imio.omnia.core @ git+https://github.com/IMIO/imio.omnia.core.git@plone62
-imio.helpers @ git+https://github.com/IMIO/imio.helpers.git@plone62
+# Continuation lines are indented: tox.ini reads a line at column 0 as a new key.
+test_deps_additional = """imio.omnia.core @ git+https://github.com/IMIO/imio.omnia.core.git@plone62
+    imio.helpers @ git+https://github.com/IMIO/imio.helpers.git@plone62
 """
