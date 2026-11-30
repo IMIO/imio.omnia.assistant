@@ -38,7 +38,7 @@
 
   <browser:page
       name="omnia-assistant-settings"
-      for="Products.CMFPlone.interfaces.IPloneSiteRoot"
+      for="plone.base.interfaces.IPloneSiteRoot"
       class=".controlpanel.OmniaAssistantControlPanelView"
       permission="cmf.ManagePortal"
       layer="imio.omnia.assistant.interfaces.IImioOmniaAssistantLayer"

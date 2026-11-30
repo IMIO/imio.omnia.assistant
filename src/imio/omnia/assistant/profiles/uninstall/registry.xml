@@ -6,7 +6,7 @@
   >
   </records>
 
-  <records interface="Products.CMFPlone.interfaces.IBundleRegistry"
+  <records interface="plone.base.interfaces.IBundleRegistry"
            prefix="plone.bundles/omnia-assistant"
            remove="True"
   >

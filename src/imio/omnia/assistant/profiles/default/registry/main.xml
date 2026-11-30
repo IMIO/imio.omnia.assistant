@@ -8,7 +8,7 @@
   <!-- Assistant UI widget (self-contained, Preact + CSS bundled inside;
        the npm distribution injects its styles at runtime, so no separate
        CSS resource is registered here). -->
-  <records interface="Products.CMFPlone.interfaces.IBundleRegistry"
+  <records interface="plone.base.interfaces.IBundleRegistry"
            prefix="plone.bundles/omnia-assistant"
   >
     <value key="jscompilation">++plone++imio.omnia.assistant/omnia-assistant-ui.js</value>
