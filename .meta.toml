@@ -1,0 +1,39 @@
+# Generated from:
+# https://github.com/plone/meta/tree/2.x/src/plone/meta/default
+# See the inline comments on how to expand/tweak this configuration file
+[meta]
+template = "default"
+commit-id = "2.12.0"
+
+[gitignore]
+extra_lines = """
+.venv
+htmlcov/
+.mxdev_cache/
+requirements.txt
+"""
+
+[pyproject]
+# plone.classicui: classic distribution for the dev instance (scripts/create_site.py)
+dependencies_ignores = "['plone.classicui']"
+# omnia-assistant-ui.js: minified bundle copied from the @imiobe/omnia-assistant-ui npm package
+codespell_skip = "package-lock.json,omnia-assistant-ui.js"
+check_manifest_ignores = """
+    ".gitattributes",
+    "CLAUDE.md",
+    "Makefile",
+    "instance.yaml",
+    "scripts/*",
+"""
+
+[tox]
+# imio.omnia.core requires Python 3.12+
+test_matrix = {"6.2" = ["3.14", "3.13", "3.12"], "6.1" = ["3.13", "3.12"]}
+constraints_files = {"6.2" = "https://dist.plone.org/release/6.2.3/constraints.txt", "6.1" = "https://dist.plone.org/release/6.1-latest/constraints.txt"}
+# Not released with native namespaces yet (imio.helpers' release also calls
+# pkg_resources, which Plone 6.2 no longer ships): test against their plone62
+# branches, also checked out by mx.ini, until they are released.
+test_deps_additional = """
+imio.omnia.core @ git+https://github.com/IMIO/imio.omnia.core.git@plone62
+imio.helpers @ git+https://github.com/IMIO/imio.helpers.git@plone62
+"""
