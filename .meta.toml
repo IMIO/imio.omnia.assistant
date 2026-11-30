@@ -27,7 +27,15 @@ check_manifest_ignores = """
 """
 
 [tox]
-# imio.omnia.core requires Python 3.12+
+# imio.omnia.core requires Python 3.12+. The plone/meta GitHub workflows (Meta)
+# run tox on Python 3.11: give the environments without a pyXY factor (init,
+# coverage, circular...) Python 3.12, and let the test matrix keep its own.
+config_lines = """
+ignore_base_python_conflict = true
+"""
+testenv_options = """
+basepython = python3.12
+"""
 test_matrix = {"6.2" = ["3.14", "3.13", "3.12"], "6.1" = ["3.13", "3.12"]}
 constraints_files = {"6.2" = "https://dist.plone.org/release/6.2.3/constraints.txt", "6.1" = "https://dist.plone.org/release/6.1-latest/constraints.txt"}
 # Not released with native namespaces yet (imio.helpers' release also calls
