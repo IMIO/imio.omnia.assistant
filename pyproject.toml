@@ -10,7 +10,7 @@ requires = ["setuptools>=68.2,<83", "wheel"]
 
 [project]
 name = "imio.omnia.assistant"
-version = "2.0.0.dev0"
+version = "2.0.0"
 description = "AI chat assistant widget integrating iMio's Omnia API for Plone"
 classifiers = [
     "Development Status :: 5 - Production/Stable",

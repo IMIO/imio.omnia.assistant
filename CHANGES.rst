@@ -2,7 +2,7 @@ Changelog
 =========
 
 
-2.0.0 (unreleased)
+2.0.0 (2026-12-01)
 ------------------
 
 - Fill the MCP servers URL (``mcp_url``) from the ``OMNIA_MCP_URL``
