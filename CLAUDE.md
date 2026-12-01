@@ -94,10 +94,9 @@ Plone integration. It is injected server-side by the assistant proxy.
 - Native namespaces (PEP 420): `src/imio/` and `src/imio/omnia/` hold only
   folders, no `__init__.py`. Metadata lives in `pyproject.toml`; `setup.py` is
   only `setup()`.
-- `imio.omnia.core` and `imio.helpers` are not released with native namespaces
-  yet: `mx.ini` checks out their `plone62` branches in `sources/`, and tox
-  installs them from GitHub (`test_deps_additional` in `.meta.toml`). Drop both
-  once they are released.
+- `imio.helpers` isn't released with native namespaces yet: `mx.ini` checks
+  out its `plone62` branch in `sources/`, and tox installs it from GitHub
+  (`test_deps_additional` in `.meta.toml`). Drop both once it is released.
 - Tests: `zope-testrunner` over `tests/test_*.py`. The test extra requires
   `imio.omnia.core[test]`, whose testing module the layer extends.
 - plone.meta 2.12.0 generates `tox.ini`, `.flake8`, `.pre-commit-config.yaml`,

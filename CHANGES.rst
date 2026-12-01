@@ -6,15 +6,13 @@ Changelog
 ------------------
 
 - Fill the MCP servers URL (``mcp_url``) from the ``OMNIA_MCP_URL``
-  environment variable when the profile is installed. Requires an
-  imio.omnia.core with ``apply_env_to_registry``, which also fills it on every
-  Zope startup.
+  environment variable when the profile is installed, with imio.omnia.core's
+  ``apply_env_to_registry``, which also fills it on every Zope startup.
   [thomlamb]
 
 - Breaking: migrate to PEP 420 native namespaces (setuptools 81 / Plone 6.2).
   Support Plone 6.1 on Python 3.12 and 3.13, and Plone 6.2 on Python 3.12 to
-  3.14. Requires an imio.omnia.core with native namespaces too (its
-  ``plone62`` branch, not released yet): release them together.
+  3.14. Requires imio.omnia.core 2.0, which has native namespaces too.
   [thomlamb]
 
 - Move the package metadata from ``setup.py`` to ``pyproject.toml``, configure

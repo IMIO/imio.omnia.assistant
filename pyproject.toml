@@ -36,7 +36,7 @@ keywords = ["Python", "Plone", "CMS", "AI", "Omnia", "Assistant", "Chat"]
 dynamic = ["readme"]
 dependencies = [
     "httpx2",
-    "imio.omnia.core>=1.3",
+    "imio.omnia.core>=2.0",
     "plone.api",
     "plone.app.layout",
     "plone.app.registry",

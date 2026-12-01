@@ -282,10 +282,9 @@ You only need `uv <https://docs.astral.sh/uv/>`_ ::
 ``make clean && PLONE_VERSION=6.1-latest make install`` builds against another
 Plone release, and ``DELETE_EXISTING=1 make create-site`` recreates the site.
 
-``mx.ini`` checks out the ``plone62`` branches of ``imio.omnia.core`` and
-``imio.helpers`` in ``sources/``: their releases still use old-style
-namespaces. Drop them from ``mx.ini`` and ``.meta.toml``
-(``test_deps_additional``) once they are released.
+``mx.ini`` checks out the ``plone62`` branch of ``imio.helpers`` in
+``sources/``: its releases still use old-style namespaces. Drop it from
+``mx.ini`` and ``.meta.toml`` (``test_deps_additional``) once it is released.
 
 Tests and code quality are managed by `plone.meta <https://github.com/plone/meta>`_
 and `tox <https://tox.wiki>`_ ::
