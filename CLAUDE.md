@@ -82,8 +82,8 @@ The widget (2.x) sends no `Authorization` header. The proxy relies on the view p
 
 The page is not sent up front: the widget offers the model a `read_page` tool that runs in the browser. The configured model must support tool calling, and `base_prompt` should tell it to call `read_page`.
 
-The `base_prompt` registry setting is no longer exposed to the browser for the
-Plone integration. It is injected server-side by the assistant proxy.
+The `base_prompt` registry setting is not exposed to the browser in the
+Plone integration: the assistant proxy injects it server-side.
 
 ## Development
 
